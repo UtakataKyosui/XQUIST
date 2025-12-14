@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package xq;
+
+option java_package = "dev.xq.proto";
+option go_package = "github.com/xq-examples/proto/xq";
+
+import "xq/object.proto";
+
+// ActivityType defines the type of activity
+enum ActivityType {
+  ACTIVITY_TYPE_UNSPECIFIED = 0;
+  ACTIVITY_TYPE_CREATE = 1;
+  ACTIVITY_TYPE_UPDATE = 2;
+  ACTIVITY_TYPE_DELETE = 3;
+  ACTIVITY_TYPE_FOLLOW = 4;
+  ACTIVITY_TYPE_UNFOLLOW = 5;
+  ACTIVITY_TYPE_LIKE = 6;
+  ACTIVITY_TYPE_UNLIKE = 7;
+  ACTIVITY_TYPE_ANNOUNCE = 8;  // Boost/Repost
+  ACTIVITY_TYPE_UNDO = 9;
+  ACTIVITY_TYPE_ACCEPT = 10;
+  ACTIVITY_TYPE_REJECT = 11;
+  ACTIVITY_TYPE_BLOCK = 12;
+  ACTIVITY_TYPE_FLAG = 13;     // Report
+}
+
+// Activity represents an ActivityStreams-compatible activity
+message Activity {
+  // Unique identifier for this activity (URI)
+  string id = 1;
+
+  // Type of activity
+  ActivityType type = 2;
+
+  // Actor who performed this activity (URI reference)
+  string actor = 3;
+
+  // The object of the activity
+  oneof target {
+    // For Create/Update/Delete - the object itself
+    Object object = 4;
+    // For Follow/Like/Announce - reference to target (URI)
+    string object_ref = 5;
+  }
+
+  // Optional: target of the activity (e.g., collection for Add/Remove)
+  string to_target = 6;
+
+  // Recipients
+  repeated string to = 7;
+  repeated string cc = 8;
+  repeated string bto = 9;   // Private recipients
+  repeated string bcc = 10;  // Private recipients
+
+  // Timestamps (Unix milliseconds)
+  int64 published = 11;
+
+  // Optional: original activity being undone (for Undo type)
+  string original_activity = 12;
+
+  // Signature for federation verification
+  Signature signature = 13;
+}
+
+// Signature for cryptographic verification
+message Signature {
+  // Type of signature (e.g., "RsaSignature2017")
+  string type = 1;
+
+  // Key ID used for signing (actor#main-key format)
+  string key_id = 2;
+
+  // Signature value (base64 encoded)
+  bytes signature_value = 3;
+
+  // Timestamp when signed (Unix milliseconds)
+  int64 created = 4;
+}
+
+// ActivityCollection for inbox/outbox
+message ActivityCollection {
+  // Collection URI
+  string id = 1;
+
+  // Total items in collection
+  int64 total_items = 2;
+
+  // Current page items
+  repeated Activity items = 3;
+
+  // Pagination
+  string first = 4;
+  string last = 5;
+  string next = 6;
+  string prev = 7;
+}

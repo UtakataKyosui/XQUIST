@@ -1,0 +1,151 @@
+syntax = "proto3";
+
+package xq;
+
+option java_package = "dev.xq.proto";
+option go_package = "github.com/xq-examples/proto/xq";
+
+// ObjectType defines the type of object
+enum ObjectType {
+  OBJECT_TYPE_UNSPECIFIED = 0;
+  OBJECT_TYPE_NOTE = 1;
+  OBJECT_TYPE_ARTICLE = 2;
+  OBJECT_TYPE_IMAGE = 3;
+  OBJECT_TYPE_VIDEO = 4;
+  OBJECT_TYPE_AUDIO = 5;
+  OBJECT_TYPE_DOCUMENT = 6;
+  OBJECT_TYPE_PAGE = 7;
+  OBJECT_TYPE_EVENT = 8;
+  OBJECT_TYPE_QUESTION = 9;   // Poll
+}
+
+// Object represents content in the XQ network
+message Object {
+  // Unique identifier (URI)
+  string id = 1;
+
+  // Type of object
+  ObjectType type = 2;
+
+  // Content
+  string content = 3;           // HTML content
+  string content_warning = 4;   // CW/Spoiler text
+  string source_content = 5;    // Original markdown/plaintext
+  string source_media_type = 6; // e.g., "text/markdown"
+
+  // Attribution
+  string attributed_to = 7;     // Author (actor URI)
+
+  // Threading
+  string in_reply_to = 8;       // Parent object URI
+  string conversation = 9;      // Thread/conversation ID
+
+  // Mentions and tags
+  repeated Mention mentions = 10;
+  repeated Hashtag hashtags = 11;
+  repeated Emoji emojis = 12;
+
+  // Media attachments
+  repeated Attachment attachments = 13;
+
+  // Visibility/Recipients
+  repeated string to = 14;
+  repeated string cc = 15;
+
+  // Timestamps (Unix milliseconds)
+  int64 published = 16;
+  int64 updated = 17;
+
+  // Stats (for display, not authoritative)
+  int64 replies_count = 18;
+  int64 reblogs_count = 19;
+  int64 favourites_count = 20;
+
+  // Flags
+  bool sensitive = 21;
+
+  // Language (BCP 47)
+  string language = 22;
+
+  // For Question/Poll type
+  Poll poll = 23;
+
+  // URL for human-readable page
+  string url = 24;
+}
+
+// Mention reference
+message Mention {
+  string type = 1;  // "Mention"
+  string href = 2;  // Actor URI
+  string name = 3;  // @user@domain
+}
+
+// Hashtag reference
+message Hashtag {
+  string type = 1;  // "Hashtag"
+  string href = 2;  // Tag page URL
+  string name = 3;  // #tagname
+}
+
+// Custom emoji
+message Emoji {
+  string shortcode = 1;   // :emoji_name:
+  string url = 2;         // Image URL
+  bool static_url = 3;    // Static version available
+}
+
+// Media attachment
+message Attachment {
+  // Type: "Image", "Video", "Audio", "Document"
+  string type = 1;
+
+  // URLs
+  string url = 2;
+  string preview_url = 3;
+  string remote_url = 4;
+
+  // Metadata
+  string media_type = 5;    // MIME type
+  string description = 6;   // Alt text
+  string blurhash = 7;      // Placeholder hash
+
+  // Dimensions (for images/videos)
+  int32 width = 8;
+  int32 height = 9;
+
+  // Duration (for audio/video, in seconds)
+  float duration = 10;
+
+  // Focus point for cropping (normalized -1.0 to 1.0)
+  float focus_x = 11;
+  float focus_y = 12;
+}
+
+// Poll for Question type objects
+message Poll {
+  repeated PollOption options = 1;
+  int64 expires_at = 2;        // Unix milliseconds
+  bool multiple = 3;           // Allow multiple choices
+  int64 votes_count = 4;
+  int64 voters_count = 5;
+  bool voted = 6;              // Current user voted (context-dependent)
+  repeated int32 own_votes = 7; // Current user's choices
+}
+
+// Poll option
+message PollOption {
+  string title = 1;
+  int64 votes_count = 2;
+}
+
+// ObjectCollection for timelines
+message ObjectCollection {
+  string id = 1;
+  int64 total_items = 2;
+  repeated Object items = 3;
+  string first = 4;
+  string last = 5;
+  string next = 6;
+  string prev = 7;
+}

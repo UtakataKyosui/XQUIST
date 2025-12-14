@@ -1,0 +1,52 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Rust
+target/
+Cargo.lock
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Node
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+
+# Kotlin/Gradle
+.gradle/
+build/
+*.jar
+
+# Generated proto files
+**/proto/*.pb.go
+**/proto/*.pb.rs
+**/proto/*.pb.kt
+**/proto/*_pb.ts
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+.env.*.local

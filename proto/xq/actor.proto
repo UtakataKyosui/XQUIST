@@ -1,0 +1,106 @@
+syntax = "proto3";
+
+package xq;
+
+option java_package = "dev.xq.proto";
+option go_package = "github.com/xq-examples/proto/xq";
+
+// ActorType defines the type of actor
+enum ActorType {
+  ACTOR_TYPE_UNSPECIFIED = 0;
+  ACTOR_TYPE_PERSON = 1;
+  ACTOR_TYPE_SERVICE = 2;      // Bot accounts
+  ACTOR_TYPE_APPLICATION = 3;  // Automated systems
+  ACTOR_TYPE_GROUP = 4;
+  ACTOR_TYPE_ORGANIZATION = 5;
+}
+
+// Actor represents a user or entity in the XQ network
+message Actor {
+  // Unique identifier (URI)
+  string id = 1;
+
+  // Type of actor
+  ActorType type = 2;
+
+  // Username (without @domain)
+  string preferred_username = 3;
+
+  // Display name
+  string name = 4;
+
+  // Bio/Summary (may contain HTML)
+  string summary = 5;
+
+  // Profile icon
+  MediaAttachment icon = 6;
+
+  // Header/Banner image
+  MediaAttachment image = 7;
+
+  // Endpoints
+  string inbox = 8;
+  string outbox = 9;
+  string following = 10;
+  string followers = 11;
+  string featured = 12;        // Pinned posts
+  string shared_inbox = 13;    // Server-wide inbox
+
+  // Public key for signature verification
+  PublicKey public_key = 14;
+
+  // Timestamps (Unix milliseconds)
+  int64 published = 15;
+  int64 updated = 16;
+
+  // Metadata fields (custom profile fields)
+  repeated ProfileField fields = 17;
+
+  // Flags
+  bool manually_approves_followers = 18;
+  bool discoverable = 19;
+  bool memorial = 20;          // Deceased account marker
+
+  // Optional: moved to (for account migration)
+  string moved_to = 21;
+
+  // Also known as (for account aliases)
+  repeated string also_known_as = 22;
+}
+
+// PublicKey for HTTP Signatures
+message PublicKey {
+  // Key ID (typically actor#main-key)
+  string id = 1;
+
+  // Owner of this key (actor URI)
+  string owner = 2;
+
+  // PEM-encoded public key
+  string public_key_pem = 3;
+}
+
+// ProfileField for custom metadata
+message ProfileField {
+  string name = 1;
+  string value = 2;
+  int64 verified_at = 3;  // 0 if not verified
+}
+
+// MediaAttachment (simplified for actor context)
+message MediaAttachment {
+  string type = 1;  // "Image"
+  string url = 2;
+  string media_type = 3;  // e.g., "image/png"
+}
+
+// ActorCollection for following/followers lists
+message ActorCollection {
+  string id = 1;
+  int64 total_items = 2;
+  repeated string items = 3;  // Actor URIs
+  string first = 4;
+  string last = 5;
+  string next = 6;
+  string prev = 7;
+}
